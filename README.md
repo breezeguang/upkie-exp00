@@ -1,75 +1,36 @@
-# Exp-00 环境搭建与仿真直觉（Upkie）
+# 双足轮腿机器人仿真实验（Upkie）
 
-> 模板：把本文件改成你自己的 README，补全「实验记录」部分后提交。
+姓名：广旭冬阳　平台：Upkie 13.2.0 + PyBullet
 
-## 环境依赖
+## 目录结构
 
-- Python 3.9–3.12（建议 3.11）
-- 安装依赖：
+| 文件夹 | 内容 | 状态 |
+| --- | --- | --- |
+| `exp00/` | 实验0：环境搭建与仿真直觉（参数对比、手动扰动） | 已完成 |
+| `exp01/` | 实验1：PID 控制与平衡保持（可重复干扰、定量对比） | 已完成 |
 
-```bash
+每个文件夹内含：代码、README/实验报告、曲线图、日志（logs/）、演示视频。
+
+## 环境安装
+
+```
 pip install upkie pybullet matplotlib numpy
 ```
 
-- 已验证版本：upkie 13.2.0（请以你实际安装的版本为准，`pip show upkie` 查看）
-
-### Windows 兼容补丁（仅 Windows 需要）
-
-upkie 13.2.0 的 `upkie/utils/joystick.py` 无条件导入 Linux 专用模块 `fcntl`，
-导致 Windows 上 `import upkie` 失败。在激活的虚拟环境中执行以下命令，
-将该导入改为可选（仅影响手柄功能，不影响 PyBullet 仿真）：
-
-```powershell
-python -c "import sysconfig,pathlib; p=pathlib.Path(sysconfig.get_paths()['purelib'])/'upkie/utils/joystick.py'; s=p.read_text(encoding='utf-8'); s=s.replace('from fcntl import ioctl','try:\n    from fcntl import ioctl\nexcept ImportError:\n    ioctl = None'); p.write_text(s,encoding='utf-8'); print('patched:',p)"
-```
-
-重装或升级 upkie 后需重新执行。Linux/macOS 无需此补丁。
+Windows 需对 upkie 的 joystick.py 打 fcntl 兼容补丁，命令见 `exp00/README.md`。
 
 ## 运行方式
 
-```bash
-# 1. 默认参数，弹出 PyBullet 仿真窗口，机器人站立 10 秒
-python exp00_balance.py
+激活虚拟环境后，进入对应实验文件夹运行，例如：
 
-# 2. 记录基线日志（无窗口，跑得快）
-python exp00_balance.py --no-gui --log logs/baseline.csv
-
-# 3. 参数变体（示例：减小俯仰增益）
-python exp00_balance.py --no-gui --gain-pitch 5 --log logs/low_gain.csv
-
-# 4. 绘制对比曲线
-python plot_curves.py logs/baseline.csv logs/low_gain.csv --labels baseline low_gain -o curves.png
+```
+cd exp01
+python exp01_pid.py --push-force 8 --log logs/demo.csv
+python metrics.py logs/demo.csv
 ```
 
-## 主要参数
+各实验的详细命令与参数见各自文件夹内的 README/报告。
 
-| 参数 | 默认值 | 含义 |
-| --- | --- | --- |
-| `--gain-pitch` | 10.0 | 俯仰角反馈增益 |
-| `--gain-position` | 1.0 | 位置反馈增益 |
-| `--gain-pitch-vel` | 0.0 | 俯仰角速度反馈增益 |
-| `--gain-ground-vel` | 0.1 | 轮速反馈增益 |
-| `--frequency` | 200.0 | 控制/仿真频率 (Hz) |
-| `--fall-pitch` | 1.0 | 摔倒判定阈值 (rad) |
-| `--max-ground-velocity` | 3.0 | 轮速限幅 (m/s) |
-| `--duration` | 10.0 | 仿真时长 (s) |
+## 来源
 
-## 实验记录
-
-### 修改的参数与现象
-
-| 组别 | 修改内容 | 观察到的现象 | 曲线特征 |
-| --- | --- | --- | --- |
-| baseline | 无 |轻推后稳住 | |
-| 低增益 |俯仰角反馈增益 | 反复摔倒| |
-| 限幅 | 轮速| 轻推后最终摔倒| |
-|  | | | |
-
-
-
-
-
-## 来源声明
-
-- 平衡示例改编自 Upkie 官方 README：https://github.com/upkie/upkie （Apache-2.0）
-- 环境接口文档：https://upkie.github.io/upkie/environments.html
+基于开源项目 [Upkie](https://github.com/upkie/upkie)（Apache-2.0）。
