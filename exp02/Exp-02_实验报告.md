@@ -65,7 +65,7 @@ python exp02_mode_switch.py --crouch-demo --log logs/crouch.csv   # 稳定性实
 python plot_mode.py logs/crouch.csv -o mode_crouch.png
 ```
 
-视频：【填：完整切换视频文件名】
+
 
 ## 七、来源声明
 
